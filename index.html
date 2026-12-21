@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kids' Shinny Finder</title>
+<title>Kids' Shinny – Toronto Outdoor Rinks</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -39,8 +39,8 @@ h1{font-size:clamp(30px,6vw,48px);margin:0 0 6px}
 @media(max-width:480px){.top .band{padding-top:18px;padding-bottom:16px}.sub .more{display:none}.alert{margin-top:10px}}
 </style>
 <header class="top"><div class="band">
-<h1>Kids' shinny near Park Lawn &amp; Queensway</h1>
-<p class="sub">Every City outdoor rink within about 7 km, filtered to the hockey slots kids can actually use.<span class="more"> Pick an age and a day.</span></p>
+<h1>Kids' Shinny – Toronto Outdoor Rinks</h1>
+<p class="sub">City outdoor rinks in Toronto's west end, filtered to the hockey slots kids can actually use.<span class="more"> Set where you're starting from, then pick an age and a day.</span></p>
 <div class="alert"><span class="pill" id="asof">Schedule data loading…</span>
 <a href="https://www.toronto.ca/explore-enjoy/parks-recreation/places-spaces/parks-recreation-service-alerts/outdoor-rink-closures-service-alerts/">Today's rink closures ↗</a></div>
 </div></header>
@@ -71,13 +71,35 @@ input[aria-invalid=true]{border-color:var(--red)}
 .days .chip{flex:none;display:flex;flex-direction:column;justify-content:center;line-height:1.1;padding:6px 14px}
 .days .chip small{font-weight:500;font-size:13px;color:var(--mute)}
 .days .chip[aria-pressed=true] small{color:inherit}
+.where{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.where form{display:flex;gap:8px;flex-wrap:wrap}
+#where{flex:1 1 220px;width:auto}
+.from{font-size:15px}.from b{font-weight:600}
+.from .linkbtn{min-height:0;padding:0 4px;font-size:14px}
+.chip.pri{border-color:var(--blue);background:var(--blue);color:var(--on-blue)}
+.chip:disabled{opacity:.6;cursor:progress}
+.wmsg{font-size:14px;color:var(--mute);margin:0}.wmsg.err{color:var(--red);font-weight:600}
 </style>
 <section class="band" aria-label="Filters">
 <div class="ctl">
+<div class="where">
+<div class="from">Starting from <b id="fromlbl">Park Lawn &amp; The Queensway</b> <button class="linkbtn" id="homereset" type="button" hidden>reset</button></div>
+<form id="wf" autocomplete="on">
+<label class="sr" for="where">Street address</label>
+<input id="where" type="text" placeholder="Street address" enterkeyhint="search" maxlength="120" autocomplete="street-address">
+<button class="chip pri" id="find" type="submit">Find</button>
+</form>
+<div class="row">
+<button class="chip" id="geo" type="button">Use my location</button>
+<label class="sr" for="rinkpick">Or start at a rink</label>
+<select id="rinkpick"><option value="">Or start at a rink…</option></select>
+</div>
+<p class="wmsg" id="wmsg" aria-live="polite">Type a street address with its number, use your location, or pick a rink.</p>
+</div>
 <div class="row">
 <span class="fld"><label class="lbl" for="age">Kid's age</label><input id="age" type="number" min="0" max="24" step="1" inputmode="numeric" placeholder="any" aria-describedby="hint"></span>
-<span class="fld"><label class="lbl" for="dist">Within</label><select id="dist"><option value="3">3 km</option><option value="5">5 km</option><option value="7">7 km</option><option value="c">Custom…</option></select>
-<span id="cwrap" hidden><input id="km" type="number" min="0.5" max="7" step="0.5" inputmode="decimal" aria-label="Distance in km" aria-describedby="hint"> <span class="unit">km</span></span></span>
+<span class="fld"><label class="lbl" for="dist">Within</label><select id="dist"><option value="3">3 km</option><option value="5">5 km</option><option value="7">7 km</option><option value="10">10 km</option><option value="15">15 km</option><option value="c">Custom…</option></select>
+<span id="cwrap" hidden><input id="km" type="number" min="0.5" max="15" step="0.5" inputmode="decimal" aria-label="Distance in km" aria-describedby="hint"> <span class="unit">km</span></span></span>
 <span class="fld"><label class="lbl" for="sort">Order</label><select id="sort"><option value="time">Soonest first</option><option value="km">Nearest first</option></select></span>
 <button class="linkbtn" id="reset" type="button" hidden>Reset filters</button>
 </div>
@@ -134,10 +156,19 @@ input[aria-invalid=true]{border-color:var(--red)}
 .rc .links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:10px;font-size:15px;font-weight:600;text-decoration:none}
 .note{font-size:14px;color:var(--ink);background:var(--soft);border-radius:8px;padding:6px 9px;margin-top:8px}
 .rinks-h{font-size:20px;margin:22px 0 10px}
+.plot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:14px}
+.plot svg{display:block;width:100%;height:auto}
+.plot text{font:600 12px Barlow,system-ui,sans-serif;fill:var(--ink)}
+.plot .ring{fill:none;stroke:var(--line);stroke-dasharray:4 4}
+.plot .rl{fill:var(--mute);font-weight:500}
+.plot .pd{fill:var(--blue);stroke:var(--card);stroke-width:2}
+.plot .pd.far{fill:var(--mute)}
+.plot .home{fill:var(--red);stroke:var(--card);stroke-width:2}
 </style>
 <section class="band" style="padding-top:8px">
 <h2 class="t" style="font-size:28px;margin:0 0 4px">The rinks</h2>
-<p class="pg" style="margin:0 0 14px"><span id="rinkcount"></span>Distances are straight-line from Park Lawn &amp; The Queensway, approximate.</p>
+<p class="pg" style="margin:0 0 14px"><span id="rinkcount"></span>Distances are straight-line from <span id="fromlbl2">Park Lawn &amp; The Queensway</span>, approximate. On the plot, north is up and rinks beyond your distance are grey.</p>
+<div class="plot"><svg id="plot" role="img" aria-label="Rinks plotted by distance and direction from your starting point"></svg></div>
 <div id="rinks"></div>
 </section>
 
@@ -152,10 +183,12 @@ input[aria-invalid=true]{border-color:var(--red)}
 <p>The City's kids' hockey slots are called shinny: <b>Kids</b> (the City calls it Child, about 6–12), <b>Youth</b> (about 13–17 or 18), and <b>With caregiver</b> for younger kids with a parent on the ice. Supervised shinny means staff on site, no slap shots, no body contact and one puck. <b>Open</b> shinny is all ages, adults included; some open slots are supervised and some aren't.</p>
 <h3>Ages</h3>
 <p>Age ranges differ by rink (Queensway's child slot is 9–13, Prince of Wales is 6–12). Enter an age above and only slots that allow it are shown.</p>
+<h3>Where you start from</h3>
+<p>Type a street address with its house number, use your location, or pick one of the rinks. Addresses are looked up on OpenStreetMap (map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>). If it doesn't know the exact number on a side street, it uses the street instead and says the distances are approximate; on a main road it asks for another address instead of guessing. "Use my location" only works where your browser is allowed to share it. This page covers west-end rinks, roughly Christie Pits to the West Mall, so starting far from there shows fewer rinks.</p>
 <h3>Before you drive over</h3>
 <p>Rinks close after heavy snow and in warm spells, and the closures page only lists rinks with a problem. Holiday weeks (Dec 24 to Jan 1) shift around, so tap through to the rink's City page if the timing matters.</p>
 <h3>Sharing</h3>
-<p>The page address keeps your age, distance, types and day, so you can send it to someone and they'll see the same list.</p>
+<p>The page address keeps your age, distance, types and day, so you can send it to someone and they'll see the same list. It doesn't include your starting point, which stays in this browser.</p>
 <p class="pg" style="margin-top:14px">Source: City of Toronto Open Data, drop-in programs feed.</p>
 </div></section>
 
@@ -166,7 +199,9 @@ const CAT={C:['C',''],CGi:['C','girls only'],F:['C','family shinny'],Y:['Y',''],
 const GROUPS=[['C','Kids'],['Y','Youth'],['G','With caregiver'],['O','Open (all ages)']];
 const GL={C:'Kids',Y:'Youth',G:'With caregiver',O:'Open'};
 const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DF=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const PRESETS=[3,5,7],MAXKM=7,MAXAGE=24;
+const PRESETS=[3,5,7,10,15],MAXKM=15,MAXAGE=24;
+const DEF_FROM='Park Lawn & The Queensway';
+const inGTA=([la,lo])=>la>43.4&&la<44.1&&lo>-80.0&&lo<-78.9;
 const DEF={age:'',dist:7,cats:{C:true,Y:true,G:true,O:false},sort:'time'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -187,8 +222,10 @@ const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 const mapUrl=r=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.name+', '+r.addr+', Toronto');
 const cityUrl=r=>`https://www.toronto.ca/data/parks/prd/facilities/complex/${Number(r.id)}/index.html`;
 
-let st={age:DEF.age,dist:DEF.dist,cats:{...DEF.cats},sort:DEF.sort,day:0,showEnded:false,allRinks:false};
-try{const s=JSON.parse(localStorage.getItem('shinny')||'{}');for(const k of['age','dist','cats','sort'])if(k in s)st[k]=s[k]}catch(e){}
+let st={age:DEF.age,dist:DEF.dist,cats:{...DEF.cats},sort:DEF.sort,day:0,showEnded:false,allRinks:false,home:null};
+try{const s=JSON.parse(localStorage.getItem('shinny')||'{}');for(const k of['age','dist','cats','sort','home'])if(k in s)st[k]=s[k]}catch(e){}
+// a starting point is only kept if it looks like a real Toronto-area spot
+if(!st.home||!Array.isArray(st.home.ll)||!inGTA(st.home.ll)||typeof st.home.label!=='string')st.home=null;
 // a shared link wins over what this browser remembered
 const q=new URLSearchParams(location.search);
 if(q.has('age'))st.age=q.get('age');
@@ -196,7 +233,7 @@ if(q.has('km')){const n=Number(q.get('km'));if(n>0&&n<=MAXKM)st.dist=n}
 if(q.has('show')){const s=q.get('show').toUpperCase();st.cats={C:s.includes('C'),Y:s.includes('Y'),G:s.includes('G'),O:s.includes('O')}}
 if(q.get('sort')==='km')st.sort='km';
 st.dist=Number(st.dist)||DEF.dist;
-const save=()=>{try{localStorage.setItem('shinny',JSON.stringify({age:st.age,dist:st.dist,cats:st.cats,sort:st.sort}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('shinny',JSON.stringify({age:st.age,dist:st.dist,cats:st.cats,sort:st.sort,home:st.home}))}catch(e){}};
 
 let D=null,R={},kidRinks=new Set();
 const ageEl=$('age'),distEl=$('dist'),kmEl=$('km'),sortEl=$('sort');
@@ -234,7 +271,7 @@ function renderHint(){
   const a=ageOf(st.age),k=Number(kmEl.value),kmBad=!$('cwrap').hidden&&kmEl.value!==''&&!(k>0&&k<=MAXKM);
   ageEl.setAttribute('aria-invalid',String(Number.isNaN(a)));
   kmEl.setAttribute('aria-invalid',String(kmBad));
-  const msg=Number.isNaN(a)?`Enter an age from 0 to ${MAXAGE}. Showing all ages for now.`:kmBad?`Enter a distance from 0.5 to ${MAXKM} km. No listed rink is farther than ${MAXKM} km.`:'';
+  const msg=Number.isNaN(a)?`Enter an age from 0 to ${MAXAGE}. Showing all ages for now.`:kmBad?`Enter a distance from 0.5 to ${MAXKM} km.`:'';
   $('hint').textContent=msg;$('hint').hidden=!msg;
   $('reset').hidden=isDefault();
 }
@@ -342,7 +379,61 @@ function renderRinks(){
   setHTML($('rinks'),h);
   $('rinkcount').textContent=`${plural(near.length,'rink')}${st.allRinks?'':' within '+kmTxt(st.dist)}. `;
 }
-function renderAll(){syncControls();renderHint();renderCats();renderDays();renderList();renderRinks();syncURL()}
+// ---- starting point ----
+const wmsgEl=$('wmsg'),whereEl=$('where');
+const homeLL=()=>st.home?st.home.ll:D.home;
+function wmsg(t,err){wmsgEl.textContent=t;wmsgEl.classList.toggle('err',!!err)}
+function placeRinks(){for(const r of D.rinks)r.km=km(homeLL(),r.ll)}
+function renderFrom(){
+  const lbl=st.home?st.home.label:DEF_FROM;
+  $('fromlbl').textContent=lbl;$('fromlbl2').textContent=lbl;
+  $('homereset').hidden=!st.home;
+  // keep the rink picker showing the rink you started at, or blank
+  const rk=st.home&&D.rinks.find(r=>r.name===st.home.label&&r.ll[0]===st.home.ll[0]&&r.ll[1]===st.home.ll[1]);
+  $('rinkpick').value=rk?String(rk.id):'';
+}
+function setHome(ll,label,note){
+  st.home=ll?{ll:[+ll[0].toFixed(5),+ll[1].toFixed(5)],label:String(label).slice(0,60)}:null;
+  st.allRinks=false;save();placeRinks();renderAll();
+  const near=Math.min(...D.rinks.map(r=>r.km));
+  wmsg(!st.home||near<=st.dist?note
+    :near>MAXKM?`${note} The closest rink is ${kmTxt(near)} away: this page only covers west-end rinks.`
+    :`${note} The closest rink is ${kmTxt(near)} away, so widen "Within" to see it.`);
+}
+
+// ---- rink plot: north up, centred on the starting point ----
+const svg=$('plot');
+function drawPlot(){
+  if(!D)return;
+  const W=svg.clientWidth||600,H=Math.round(Math.min(W<520?W*1.05:W*0.7,440)),h=homeLL(),cos=Math.cos(h[0]*Math.PI/180);
+  const pts=D.rinks.map(r=>({r,x:(r.ll[1]-h[1])*111.32*cos,y:-(r.ll[0]-h[0])*110.57}));
+  const ext=Math.max(st.dist,...pts.filter(p=>p.r.km<=st.dist*1.6).map(p=>Math.max(Math.abs(p.x),Math.abs(p.y))))*1.08;
+  const sc=Math.min((W/2-14)/ext,(H/2-14)/ext),cx=W/2,cy=H/2;
+  const rings=[3,5,7,10,15].filter(k=>k<=st.dist);
+  const short=n=>n.replace(/ Park$/,'').replace(/ \(.*\)$/,'').replace('Lambton–Kingsway','Lambton');
+  let out=rings.map(k=>`<circle class="ring" cx="${cx}" cy="${cy}" r="${k*sc}"/><text class="rl" x="${cx+4}" y="${cy-k*sc+13}">${k} km</text>`).join('');
+  const placed=[{a:cx-10,b2:cx+10,c:cy-10,d:cy+28}];
+  for(const p of pts){const x=cx+p.x*sc,y=cy+p.y*sc;placed.push({a:x-7,b2:x+7,c:y-7,d:y+7})}
+  const hit=(a,b2,c,d)=>placed.some(q=>a<q.b2&&b2>q.a&&c<q.d&&d>q.c);
+  out+=pts.map(p=>{
+    const x=cx+p.x*sc,y=cy+p.y*sc;if(x<-20||x>W+20||y<-20||y>H+20)return'';
+    const far=p.r.km>st.dist,name=short(p.r.name),w=name.length*6.6;
+    const dot=`<circle class="pd${far?' far':''}" cx="${x}" cy="${y}" r="6"><title>${esc(p.r.name)}, ${kmTxt(p.r.km)}</title></circle>`;
+    let best=null;
+    for(const dy of [0,14,-14,22,-22])if(!best)for(const left of (x>W*0.6?[true,false]:[false,true])){
+      const a=left?x-10-w:x+10,ly=y+4+dy;
+      if(a<0||a+w>W)continue;
+      if(!hit(a,a+w,ly-11,ly+3)){best={left,ly,a};break}
+    }
+    if(!best)return dot;
+    placed.push({a:best.a,b2:best.a+w,c:best.ly-11,d:best.ly+3});
+    return dot+`<text x="${best.left?x-10:x+10}" y="${best.ly}" text-anchor="${best.left?'end':'start'}"${far?' class="rl"':''}>${esc(name)}</text>`}).join('');
+  out+=`<circle class="home" cx="${cx}" cy="${cy}" r="8"/><text x="${cx}" y="${cy+24}" text-anchor="middle">You</text>`;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML=out;
+}
+new ResizeObserver(()=>drawPlot()).observe(svg);
+
+function renderAll(){syncControls();renderHint();renderCats();renderDays();renderList();renderRinks();renderFrom();drawPlot();syncURL()}
 function changed(){save();renderAll()}
 
 $('cats').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;st.cats={...st.cats,[b.dataset.g]:!st.cats[b.dataset.g]};changed()});
@@ -370,12 +461,75 @@ distEl.addEventListener('change',()=>{
 kmEl.addEventListener('input',()=>{const k=Number(kmEl.value);if(k>0&&k<=MAXKM){st.dist=k;st.allRinks=false;changed()}else renderHint()});
 sortEl.addEventListener('change',()=>{st.sort=sortEl.value;changed()});
 $('reset').addEventListener('click',()=>{st={...st,age:DEF.age,dist:DEF.dist,cats:{...DEF.cats},sort:DEF.sort,customOpen:false,allRinks:false};changed();ageEl.focus()});
+$('homereset').addEventListener('click',()=>{whereEl.value='';setHome(null,'','Back to '+DEF_FROM+'.')});
+
+// Use my location: the browser asks first; if it can't or won't, say so and keep the typed option.
+$('geo').addEventListener('click',()=>{
+  const b=$('geo');
+  if(!D)return;
+  if(!navigator.geolocation){wmsg("This browser can't share a location. Type an address or pick a rink instead.",true);return}
+  b.disabled=true;wmsg('Asking your browser for your location…');
+  navigator.geolocation.getCurrentPosition(p=>{
+    b.disabled=false;const ll=[p.coords.latitude,p.coords.longitude];
+    if(!inGTA(ll)){wmsg("That location is outside Toronto, so these rinks won't be near you.",true);return}
+    setHome(ll,'Your location',`Using your location (accurate to about ${Math.max(1,Math.round(p.coords.accuracy))} m).`);
+  },e=>{
+    b.disabled=false;
+    wmsg(e&&e.code===1?"Location wasn't shared. Type an address or pick a rink instead.":"Couldn't get your location. Type an address or pick a rink instead.",true);
+  },{enableHighAccuracy:false,timeout:15000,maximumAge:300000});
+});
+
+// Start at a rink: no lookup needed.
+$('rinkpick').addEventListener('change',e=>{
+  const r=R[e.target.value];if(!r)return;
+  whereEl.value='';setHome(r.ll,r.name,`Starting at ${r.name}.`);
+});
+function fillRinkPick(){
+  $('rinkpick').innerHTML='<option value="">Or start at a rink…</option>'+D.rinks.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('');
+}
+
+// Typed street address, looked up on OpenStreetMap's Nominatim (free, no key; light use only).
+// An exact house-number match is used as-is. If OSM only knows the street: fine on a short side
+// street (said to be approximate), but on a main road it could be kilometres off, so ask again.
+const NOMINATIM='https://nominatim.openstreetmap.org/search';
+const SIDE_STREETS=['residential','living_street','unclassified','service'];
+async function geocode(q,num){
+  const p=new URLSearchParams({format:'jsonv2',limit:'1',addressdetails:'1',countrycodes:'ca','accept-language':'en',
+    viewbox:'-79.65,43.85,-79.10,43.55',bounded:'1',q:/toronto|etobicoke|york/i.test(q)?q:q+', Toronto'});
+  const res=await fetch(NOMINATIM+'?'+p);
+  if(!res.ok)throw new Error('http '+res.status);
+  const r=(await res.json())[0];
+  if(!r)return null;
+  const ll=[+r.lat,+r.lon],a=r.address||{};
+  if(!inGTA(ll))return null;
+  if(a.house_number&&String(a.house_number).toLowerCase().startsWith(num))return {ll,approx:false};
+  if(r.category==='highway'&&SIDE_STREETS.includes(r.type))return {ll,approx:true};
+  return null;
+}
+$('wf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(!D)return;
+  const q=whereEl.value.trim().replace(/\s+/g,' ').slice(0,120);if(!q){whereEl.focus();return}
+  const m=q.match(/^(\d+[a-z]?)\s+\S/i);
+  if(!m){wmsg('Type a street address that starts with the house number, like 100 Humber Blvd, or pick a rink.',true);return}
+  const btn=$('find');btn.disabled=true;wmsg('Finding that address…');
+  try{
+    const r=await geocode(q,m[1].toLowerCase());
+    btn.disabled=false;
+    if(r)setHome(r.ll,q,r.approx?"Found the street but not that exact number, so distances are approximate.":'Found it. Distances are straight-line.');
+    else wmsg("Couldn't find that exact address. Try a nearby address on a side street, use your location, or pick a rink.",true);
+  }catch(err){
+    btn.disabled=false;
+    wmsg("Couldn't reach the address lookup just now. Try again, use your location, or pick a rink.",true);
+  }
+});
 
 function load(){
   $('asof').className='pill';$('asof').textContent='Schedule data loading…';
   setHTML($('list'),'<div class="empty">Loading schedule…</div>');
   fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
-    D=j;for(const r of D.rinks){r.km=km(D.home,r.ll);R[r.id]=r}
+    D=j;for(const r of D.rinks)R[r.id]=r;
+    placeRinks();fillRinkPick();
     for(const s of D.s)if(CAT[s[1]]&&CAT[s[1]][0]!=='O')kidRinks.add(s[0]);
     const u=parse(D.updated),t=parse(D.through),today=new Date();today.setHours(0,0,0,0);
     const stale=(today-u)/864e5>2;

@@ -1,6 +1,6 @@
-# Kids' Shinny Finder
+# Kids' Shinny – Toronto Outdoor Rinks
 
-A one-page app that lists kids' shinny times at City of Toronto outdoor rinks within about 7 km of Park Lawn & The Queensway. You can filter by age, distance, shinny type and day.
+A one-page app that lists kids' shinny times at City of Toronto outdoor rinks in the west end. Set a starting point (address, intersection, postal code or your location; Park Lawn & The Queensway by default), then filter by age, distance, shinny type and day.
 
 Live at https://tdothockey.github.io/kids-shinny-finder/
 
@@ -13,6 +13,12 @@ Live at https://tdothockey.github.io/kids-shinny-finder/
   - `through`: last date the City has published times for
   - `rinks`: id, name, address, lat/long, optional note
   - `s`: sessions as `[rinkId, category, minAge, maxAge, daysOfWeek, start, end, from, to, holidayFlag]`
+
+## Address search
+
+The "Starting from" box takes a street address (house number first), the browser's location, or one of the rinks. Addresses are looked up on OpenStreetMap's free Nominatim service, with no key; its usage policy allows light use like this and requires the OpenStreetMap credit shown on the page. An exact house-number match is used as-is. If OpenStreetMap only knows the street, a side street is accepted as approximate and a main road is refused, since it could be kilometres off. Intersections and postal codes aren't supported yet.
+
+Rink positions in `data.json` come from the City's Outdoor Artificial Ice Rinks open data (rink pad locations).
 
 ## Run it locally
 
